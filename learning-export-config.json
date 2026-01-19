@@ -1,0 +1,20 @@
+{
+  "mode": "auto-export",
+  "export_dir": "~/claude_learning",
+  "min_score": 2,
+  "patterns": [
+    "let me explain",
+    "here's how",
+    "this works by",
+    "the reason is",
+    "for example",
+    "conceptually",
+    "under the hood",
+    "behind the scenes",
+    "can you explain",
+    "how does.*work",
+    "what is the difference",
+    "why does",
+    "teach me"
+  ]
+}
