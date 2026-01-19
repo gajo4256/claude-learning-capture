@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Learning Export Hook for Claude Code
+# Claude Learning Capture - SessionEnd Hook for Claude Code
 # Detects learning/explanation content and prompts to export or auto-exports
 # Version: 1.1.0
 
@@ -10,10 +10,10 @@ set -uo pipefail
 #######################################
 # DEBUG MODE
 # Set to "true" to enable logging, "false" to disable
-# Log file: ~/.claude/hooks/learning-export-debug.log
+# Log file: ~/.claude/hooks/claude-learning-capture-debug.log
 #######################################
 DEBUG="true"
-DEBUG_LOG="$HOME/.claude/hooks/learning-export-debug.log"
+DEBUG_LOG="$HOME/.claude/hooks/claude-learning-capture-debug.log"
 
 debug_log() {
   if [ "$DEBUG" = "true" ]; then
@@ -55,7 +55,7 @@ reason=$(echo "$input" | jq -r '.reason // "unknown"' 2>/dev/null) || reason="un
 debug_log "Parsed - session_id: $session_id, transcript_path: $transcript_path, reason: $reason"
 
 # Load config
-CONFIG_FILE="$HOME/.claude/learning-export-config.json"
+CONFIG_FILE="$HOME/.claude/claude-learning-capture-config.json"
 if [ -f "$CONFIG_FILE" ]; then
   MODE=$(jq -r '.mode // "notification"' "$CONFIG_FILE")
   EXPORT_DIR=$(jq -r '.export_dir // "~/claude_learning"' "$CONFIG_FILE")

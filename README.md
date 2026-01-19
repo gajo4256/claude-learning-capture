@@ -1,6 +1,6 @@
-# Learning Export Hook for Claude Code
+# Claude Learning Capture
 
-A Claude Code hook that detects learning/explanation content in your sessions and helps you save it before it's lost.
+A Claude Code SessionEnd hook that detects learning/explanation content in your sessions and helps you save it before it's lost.
 
 ## Features
 
@@ -24,21 +24,21 @@ A Claude Code hook that detects learning/explanation content in your sessions an
 The hook files are located in `~/.claude/hooks/`. Run the interactive installer:
 
 ```bash
-~/.claude/hooks/install-learning-export.sh
+~/.claude/hooks/install-claude-learning-capture.sh
 ```
 
 ### Manual Install
 
 1. **Ensure hook files exist:**
    ```
-   ~/.claude/hooks/learning-export.sh      # Main hook script
-   ~/.claude/hooks/install-learning-export.sh  # Installer
-   ~/.claude/learning-export-config.json   # Configuration
+   ~/.claude/hooks/claude-learning-capture.sh      # Main hook script
+   ~/.claude/hooks/install-claude-learning-capture.sh  # Installer
+   ~/.claude/claude-learning-capture-config.json   # Configuration
    ```
 
 2. **Make executable:**
    ```bash
-   chmod +x ~/.claude/hooks/learning-export.sh
+   chmod +x ~/.claude/hooks/claude-learning-capture.sh
    ```
 
 3. **Add to `~/.claude/settings.json`:**
@@ -50,7 +50,7 @@ The hook files are located in `~/.claude/hooks/`. Run the interactive installer:
            "hooks": [
              {
                "type": "command",
-               "command": "~/.claude/hooks/learning-export.sh"
+               "command": "~/.claude/hooks/claude-learning-capture.sh"
              }
            ]
          }
@@ -61,7 +61,7 @@ The hook files are located in `~/.claude/hooks/`. Run the interactive installer:
 
 ## Configuration
 
-Edit `~/.claude/learning-export-config.json`:
+Edit `~/.claude/claude-learning-capture-config.json`:
 
 ```json
 {
@@ -83,18 +83,18 @@ Use the toggle script for easy mode switching:
 
 ```bash
 # Toggle between modes
-~/.claude/hooks/learning-export-toggle.sh
+~/.claude/hooks/claude-learning-capture-toggle.sh
 
 # Or set specific mode
-~/.claude/hooks/learning-export-toggle.sh auto-export
-~/.claude/hooks/learning-export-toggle.sh notification
+~/.claude/hooks/claude-learning-capture-toggle.sh auto-export
+~/.claude/hooks/claude-learning-capture-toggle.sh notification
 ```
 
 **Optional:** Add an alias to your shell config (`~/.zshrc` or `~/.bashrc`):
 ```bash
-alias learning-toggle='~/.claude/hooks/learning-export-toggle.sh'
+alias clc-toggle='~/.claude/hooks/claude-learning-capture-toggle.sh'
 ```
-Then just use `learning-toggle` from anywhere.
+Then just use `clc-toggle` from anywhere.
 
 ## Usage
 
@@ -258,7 +258,7 @@ When you resume a session using `claude --resume <session-id>`, the hook will an
 
 **Hook not triggering?**
 - Check `~/.claude/settings.json` has the SessionEnd hook configured
-- Verify script is executable: `ls -la ~/.claude/hooks/learning-export.sh`
+- Verify script is executable: `ls -la ~/.claude/hooks/claude-learning-capture.sh`
 - Ensure `jq` is installed: `brew install jq`
 
 **No notification appearing?**
@@ -274,7 +274,7 @@ When you resume a session using `claude --resume <session-id>`, the hook will an
 Enable debug mode by editing the script:
 ```bash
 # Open the script
-nano ~/.claude/hooks/learning-export.sh
+nano ~/.claude/hooks/claude-learning-capture.sh
 
 # Change DEBUG="false" to DEBUG="true" (near the top of the file)
 DEBUG="true"
@@ -282,12 +282,12 @@ DEBUG="true"
 
 Then check the debug log after a session:
 ```bash
-cat ~/.claude/hooks/learning-export-debug.log
+cat ~/.claude/hooks/claude-learning-capture-debug.log
 ```
 
 Test hook manually with a transcript:
 ```bash
-echo '{"session_id":"test","transcript_path":"/path/to/transcript.jsonl"}' | ~/.claude/hooks/learning-export.sh
+echo '{"session_id":"test","transcript_path":"/path/to/transcript.jsonl"}' | ~/.claude/hooks/claude-learning-capture.sh
 ```
 
 Remember to set `DEBUG="false"` when done to avoid log file growth.
@@ -296,11 +296,11 @@ Remember to set `DEBUG="false"` when done to avoid log file growth.
 
 | File | Location |
 |:-----|:---------|
-| Main hook | `~/.claude/hooks/learning-export.sh` |
-| Toggle script | `~/.claude/hooks/learning-export-toggle.sh` |
-| Installer | `~/.claude/hooks/install-learning-export.sh` |
-| Config | `~/.claude/learning-export-config.json` |
-| Debug log | `~/.claude/hooks/learning-export-debug.log` |
+| Main hook | `~/.claude/hooks/claude-learning-capture.sh` |
+| Toggle script | `~/.claude/hooks/claude-learning-capture-toggle.sh` |
+| Installer | `~/.claude/hooks/install-claude-learning-capture.sh` |
+| Config | `~/.claude/claude-learning-capture-config.json` |
+| Debug log | `~/.claude/hooks/claude-learning-capture-debug.log` |
 | Exports | `~/claude_learning/` (configurable) |
 
 ## Future Enhancements

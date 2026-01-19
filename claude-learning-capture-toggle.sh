@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# Learning Export Hook - Mode Toggle
-# Usage: learning-export-toggle.sh [notification|auto-export]
+# Claude Learning Capture - Mode Toggle
+# Usage: claude-learning-capture-toggle.sh [notification|auto-export]
 
-CONFIG_FILE="$HOME/.claude/learning-export-config.json"
+CONFIG_FILE="$HOME/.claude/claude-learning-capture-config.json"
 
 if [ ! -f "$CONFIG_FILE" ]; then
   echo "Config file not found: $CONFIG_FILE"
@@ -28,6 +28,6 @@ else
   fi
 fi
 
-jq --arg mode "$new_mode" '.mode = $mode' "$CONFIG_FILE" > /tmp/learning-config-tmp.json && mv /tmp/learning-config-tmp.json "$CONFIG_FILE"
+jq --arg mode "$new_mode" '.mode = $mode' "$CONFIG_FILE" > /tmp/claude-learning-capture-tmp.json && mv /tmp/claude-learning-capture-tmp.json "$CONFIG_FILE"
 
 echo "Mode switched: $current_mode -> $new_mode"
