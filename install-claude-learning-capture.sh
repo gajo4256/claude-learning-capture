@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# Learning Export Hook - Installation Script
-# Configures the learning export hook for Claude Code
+# Claude Learning Capture - Installation Script
+# Configures the learning capture hook for Claude Code
 
 set -euo pipefail
 
 echo ""
 echo "============================================"
-echo "  Learning Export Hook Setup"
+echo "  Claude Learning Capture Setup"
 echo "============================================"
 echo ""
 echo "This hook detects learning/explanation content"
@@ -45,7 +45,7 @@ if ! [[ "$MIN_SCORE" =~ ^[0-9]+$ ]]; then
 fi
 
 # Create config file
-CONFIG_FILE="$HOME/.claude/learning-export-config.json"
+CONFIG_FILE="$HOME/.claude/claude-learning-capture-config.json"
 cat > "$CONFIG_FILE" << EOF
 {
   "mode": "$MODE",
@@ -73,13 +73,13 @@ echo ""
 echo "Config saved to: $CONFIG_FILE"
 
 # Make hook script executable
-HOOK_SCRIPT="$HOME/.claude/hooks/learning-export.sh"
+HOOK_SCRIPT="$HOME/.claude/hooks/claude-learning-capture.sh"
 if [ -f "$HOOK_SCRIPT" ]; then
   chmod +x "$HOOK_SCRIPT"
   echo "Hook script marked executable: $HOOK_SCRIPT"
 else
   echo "WARNING: Hook script not found at $HOOK_SCRIPT"
-  echo "Please ensure learning-export.sh exists in ~/.claude/hooks/"
+  echo "Please ensure claude-learning-capture.sh exists in ~/.claude/hooks/"
 fi
 
 # Update settings.json
@@ -99,15 +99,15 @@ if [ -f "$SETTINGS_FILE" ]; then
       echo "Please manually add the learning-export hook if needed."
       echo ""
       echo "Add this to your hooks.SessionEnd array:"
-      echo '  {"hooks": [{"type": "command", "command": "~/.claude/hooks/learning-export.sh"}]}'
+      echo '  {"hooks": [{"type": "command", "command": "~/.claude/hooks/claude-learning-capture.sh"}]}'
     else
       # Add SessionEnd to existing hooks
-      jq '.hooks.SessionEnd = [{"hooks": [{"type": "command", "command": "~/.claude/hooks/learning-export.sh"}]}]' "$SETTINGS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$SETTINGS_FILE"
+      jq '.hooks.SessionEnd = [{"hooks": [{"type": "command", "command": "~/.claude/hooks/claude-learning-capture.sh"}]}]' "$SETTINGS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$SETTINGS_FILE"
       echo "Added SessionEnd hook to existing settings."
     fi
   else
     # Add hooks section
-    jq '. + {"hooks": {"SessionEnd": [{"hooks": [{"type": "command", "command": "~/.claude/hooks/learning-export.sh"}]}]}}' "$SETTINGS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$SETTINGS_FILE"
+    jq '. + {"hooks": {"SessionEnd": [{"hooks": [{"type": "command", "command": "~/.claude/hooks/claude-learning-capture.sh"}]}]}}' "$SETTINGS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$SETTINGS_FILE"
     echo "Added hooks section to settings."
   fi
 else
@@ -120,7 +120,7 @@ else
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/learning-export.sh"
+            "command": "~/.claude/hooks/claude-learning-capture.sh"
           }
         ]
       }

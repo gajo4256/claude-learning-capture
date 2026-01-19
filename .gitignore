@@ -1,5 +1,5 @@
 # Debug logs (generated when DEBUG="true")
-learning-export-debug.log
+claude-learning-capture-debug.log
 
 # macOS
 .DS_Store
