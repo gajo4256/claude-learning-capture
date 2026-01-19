@@ -1,0 +1,13 @@
+# Debug logs (generated when DEBUG="true")
+learning-export-debug.log
+
+# macOS
+.DS_Store
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# Exports directory (don't commit user's exported sessions)
+exports/
