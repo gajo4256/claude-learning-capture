@@ -60,10 +60,13 @@ if [ -f "$CONFIG_FILE" ]; then
   MODE=$(jq -r '.mode // "notification"' "$CONFIG_FILE")
   EXPORT_DIR=$(jq -r '.export_dir // "~/claude_learning"' "$CONFIG_FILE")
   MIN_SCORE=$(jq -r '.min_score // 3' "$CONFIG_FILE")
+  # Check if pattern_groups exists in config
+  HAS_PATTERN_GROUPS=$(jq -r 'has("pattern_groups")' "$CONFIG_FILE")
 else
   MODE="notification"
   EXPORT_DIR="~/claude_learning"
   MIN_SCORE=3
+  HAS_PATTERN_GROUPS="false"
 fi
 
 # Expand tilde in export dir
@@ -105,44 +108,88 @@ check_learning_content() {
   local content_lower
   content_lower=$(echo "$content" | tr '[:upper:]' '[:lower:]')
 
-  # Explanation indicators
-  [[ "$content_lower" =~ let\ me\ explain ]] && ((score++)) || true
-  [[ "$content_lower" =~ i\'ll\ explain ]] && ((score++)) || true
-  [[ "$content_lower" =~ here\'s\ how ]] && ((score++)) || true
-  [[ "$content_lower" =~ this\ works\ by ]] && ((score++)) || true
-  [[ "$content_lower" =~ how\ it\ works ]] && ((score++)) || true
-  [[ "$content_lower" =~ the\ reason\ is ]] && ((score++)) || true
-  [[ "$content_lower" =~ in\ python ]] && ((score++)) || true
-  [[ "$content_lower" =~ in\ typescript ]] && ((score++)) || true
-  [[ "$content_lower" =~ in\ javascript ]] && ((score++)) || true
-  [[ "$content_lower" =~ in\ kotlin ]] && ((score++)) || true
-  [[ "$content_lower" =~ in\ rust ]] && ((score++)) || true
-  [[ "$content_lower" =~ in\ go ]] && ((score++)) || true
-  [[ "$content_lower" =~ in\ java ]] && ((score++)) || true
-  [[ "$content_lower" =~ in\ swift ]] && ((score++)) || true
-  [[ "$content_lower" =~ in\ c\+\+ ]] && ((score++)) || true
-  [[ "$content_lower" =~ the\ difference\ between ]] && ((score++)) || true
-  [[ "$content_lower" =~ what\ is\ a ]] && ((score++)) || true
+  # Use patterns from config if available
+  if [ "$HAS_PATTERN_GROUPS" = "true" ] && [ -f "$CONFIG_FILE" ]; then
+    debug_log "Using patterns from config file"
 
-  # Teaching patterns
-  [[ "$content_lower" =~ for\ example ]] && ((score++)) || true
-  [[ "$content_lower" =~ basic\ example ]] && ((score++)) || true
-  [[ "$content_lower" =~ simple\ example ]] && ((score++)) || true
-  [[ "$content_lower" =~ here\'s\ a ]] && ((score++)) || true
-  [[ "$content_lower" =~ think\ of\ it\ like ]] && ((score++)) || true
-  [[ "$content_lower" =~ conceptually ]] && ((score++)) || true
-  [[ "$content_lower" =~ under\ the\ hood ]] && ((score++)) || true
-  [[ "$content_lower" =~ behind\ the\ scenes ]] && ((score++)) || true
-  [[ "$content_lower" =~ fundamentally ]] && ((score++)) || true
-  [[ "$content_lower" =~ key\ concept ]] && ((score++)) || true
+    # Get all pattern group names
+    local groups
+    groups=$(jq -r '.pattern_groups | keys[]' "$CONFIG_FILE" 2>/dev/null)
 
-  # User learning requests
-  [[ "$content_lower" =~ can\ you\ explain ]] && ((score++)) || true
-  [[ "$content_lower" =~ how\ does.*work ]] && ((score++)) || true
-  [[ "$content_lower" =~ what\ is\ the\ difference ]] && ((score++)) || true
-  [[ "$content_lower" =~ why\ does ]] && ((score++)) || true
-  [[ "$content_lower" =~ teach\ me ]] && ((score++)) || true
-  [[ "$content_lower" =~ walk\ me\ through ]] && ((score++)) || true
+    # Iterate through each pattern group
+    while IFS= read -r group; do
+      # Check if group is enabled
+      local enabled
+      enabled=$(jq -r ".pattern_groups.\"$group\".enabled // false" "$CONFIG_FILE")
+
+      if [ "$enabled" = "true" ]; then
+        local weight
+        weight=$(jq -r ".pattern_groups.\"$group\".weight // 1" "$CONFIG_FILE")
+
+        # Get all patterns in this group
+        local patterns
+        patterns=$(jq -r ".pattern_groups.\"$group\".patterns[]" "$CONFIG_FILE" 2>/dev/null)
+
+        # Check each pattern
+        while IFS= read -r pattern; do
+          if [ -n "$pattern" ]; then
+            # Replace spaces with regex space pattern for matching
+            local pattern_regex
+            pattern_regex=$(echo "$pattern" | sed 's/ /\\ /g')
+
+            if [[ "$content_lower" =~ $pattern_regex ]]; then
+              ((score += weight)) || true
+              debug_log "Matched pattern '$pattern' in group '$group' (weight: $weight, new score: $score)"
+            fi
+          fi
+        done <<< "$patterns"
+      else
+        debug_log "Pattern group '$group' is disabled"
+      fi
+    done <<< "$groups"
+  else
+    # Fallback to hardcoded patterns (backwards compatibility)
+    debug_log "Using hardcoded patterns (no pattern_groups in config)"
+
+    # Explanation indicators
+    [[ "$content_lower" =~ let\ me\ explain ]] && ((score++)) || true
+    [[ "$content_lower" =~ i\'ll\ explain ]] && ((score++)) || true
+    [[ "$content_lower" =~ here\'s\ how ]] && ((score++)) || true
+    [[ "$content_lower" =~ this\ works\ by ]] && ((score++)) || true
+    [[ "$content_lower" =~ how\ it\ works ]] && ((score++)) || true
+    [[ "$content_lower" =~ the\ reason\ is ]] && ((score++)) || true
+    [[ "$content_lower" =~ in\ python ]] && ((score++)) || true
+    [[ "$content_lower" =~ in\ typescript ]] && ((score++)) || true
+    [[ "$content_lower" =~ in\ javascript ]] && ((score++)) || true
+    [[ "$content_lower" =~ in\ kotlin ]] && ((score++)) || true
+    [[ "$content_lower" =~ in\ rust ]] && ((score++)) || true
+    [[ "$content_lower" =~ in\ go ]] && ((score++)) || true
+    [[ "$content_lower" =~ in\ java ]] && ((score++)) || true
+    [[ "$content_lower" =~ in\ swift ]] && ((score++)) || true
+    [[ "$content_lower" =~ in\ c\+\+ ]] && ((score++)) || true
+    [[ "$content_lower" =~ the\ difference\ between ]] && ((score++)) || true
+    [[ "$content_lower" =~ what\ is\ a ]] && ((score++)) || true
+
+    # Teaching patterns
+    [[ "$content_lower" =~ for\ example ]] && ((score++)) || true
+    [[ "$content_lower" =~ basic\ example ]] && ((score++)) || true
+    [[ "$content_lower" =~ simple\ example ]] && ((score++)) || true
+    [[ "$content_lower" =~ here\'s\ a ]] && ((score++)) || true
+    [[ "$content_lower" =~ think\ of\ it\ like ]] && ((score++)) || true
+    [[ "$content_lower" =~ conceptually ]] && ((score++)) || true
+    [[ "$content_lower" =~ under\ the\ hood ]] && ((score++)) || true
+    [[ "$content_lower" =~ behind\ the\ scenes ]] && ((score++)) || true
+    [[ "$content_lower" =~ fundamentally ]] && ((score++)) || true
+    [[ "$content_lower" =~ key\ concept ]] && ((score++)) || true
+
+    # User learning requests
+    [[ "$content_lower" =~ can\ you\ explain ]] && ((score++)) || true
+    [[ "$content_lower" =~ how\ does.*work ]] && ((score++)) || true
+    [[ "$content_lower" =~ what\ is\ the\ difference ]] && ((score++)) || true
+    [[ "$content_lower" =~ why\ does ]] && ((score++)) || true
+    [[ "$content_lower" =~ teach\ me ]] && ((score++)) || true
+    [[ "$content_lower" =~ walk\ me\ through ]] && ((score++)) || true
+  fi
 
   echo $score
 }

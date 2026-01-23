@@ -96,6 +96,112 @@ alias clc-toggle='~/.claude/hooks/claude-learning-capture-toggle.sh'
 ```
 Then just use `clc-toggle` from anywhere.
 
+## Customizing Patterns
+
+You can customize detection patterns by editing `~/.claude/claude-learning-capture-config.json`. Patterns are organized into groups, each with configurable weight and enable/disable settings.
+
+### Pattern Group Structure
+
+```json
+{
+  "mode": "auto-export",
+  "export_dir": "~/claude_learning",
+  "min_score": 2,
+  "pattern_groups": {
+    "explanation_indicators": {
+      "enabled": true,
+      "weight": 1,
+      "patterns": [
+        "let me explain",
+        "i'll explain",
+        "here's how"
+      ]
+    },
+    "custom": {
+      "enabled": true,
+      "weight": 2,
+      "patterns": [
+        "your custom pattern here",
+        "another pattern"
+      ]
+    }
+  }
+}
+```
+
+### Pattern Group Options
+
+| Option | Description |
+|:-------|:------------|
+| `enabled` | Set to `false` to disable an entire pattern group |
+| `weight` | Score added when a pattern matches (default: 1) |
+| `patterns` | Array of regex patterns to match (case-insensitive) |
+
+### Available Pattern Groups
+
+| Group | Description | Default Patterns |
+|:------|:------------|:-----------------|
+| `explanation_indicators` | Phrases indicating explanations | "let me explain", "here's how", "this works by", etc. |
+| `teaching_patterns` | Educational language | "for example", "conceptually", "under the hood", etc. |
+| `user_requests` | User asking for explanations | "can you explain", "teach me", "walk me through", etc. |
+| `language_specific` | Programming language mentions | "in python", "in typescript", "in rust", etc. |
+| `custom` | Your own patterns | Empty by default |
+
+### Customization Examples
+
+**Disable language-specific detection:**
+```json
+"language_specific": {
+  "enabled": false,
+  "weight": 1,
+  "patterns": [...]
+}
+```
+
+**Increase weight for teaching patterns:**
+```json
+"teaching_patterns": {
+  "enabled": true,
+  "weight": 3,
+  "patterns": [...]
+}
+```
+
+**Add custom patterns:**
+```json
+"custom": {
+  "enabled": true,
+  "weight": 2,
+  "patterns": [
+    "eli5",
+    "explain like i'm five",
+    "step by step",
+    "deep dive into"
+  ]
+}
+```
+
+**Add new pattern groups:**
+You can add entirely new groups:
+```json
+"my_patterns": {
+  "enabled": true,
+  "weight": 2,
+  "patterns": [
+    "custom pattern 1",
+    "custom pattern 2"
+  ]
+}
+```
+
+### Pattern Matching Rules
+
+- All patterns are **case-insensitive**
+- Patterns support **regex syntax** (e.g., `how does.*work`)
+- Spaces in patterns must be escaped in regex (automatically handled)
+- Each match adds the group's `weight` to the total score
+- Session triggers when total score >= `min_score`
+
 ## Usage
 
 ### Auto-Export Mode (default)
@@ -305,7 +411,6 @@ Remember to set `DEBUG="false"` when done to avoid log file growth.
 
 ## Future Enhancements
 
-- Add pattern customization via config file
 - Support Linux notifications (notify-send)
 - Add "snooze" option to notification
 - Track export history

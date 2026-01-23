@@ -2,19 +2,68 @@
   "mode": "auto-export",
   "export_dir": "~/claude_learning",
   "min_score": 2,
-  "patterns": [
-    "let me explain",
-    "here's how",
-    "this works by",
-    "the reason is",
-    "for example",
-    "conceptually",
-    "under the hood",
-    "behind the scenes",
-    "can you explain",
-    "how does.*work",
-    "what is the difference",
-    "why does",
-    "teach me"
-  ]
+  "pattern_groups": {
+    "explanation_indicators": {
+      "enabled": true,
+      "weight": 1,
+      "patterns": [
+        "let me explain",
+        "i'll explain",
+        "here's how",
+        "this works by",
+        "how it works",
+        "the reason is",
+        "the difference between",
+        "what is a"
+      ]
+    },
+    "teaching_patterns": {
+      "enabled": true,
+      "weight": 1,
+      "patterns": [
+        "for example",
+        "basic example",
+        "simple example",
+        "here's a",
+        "think of it like",
+        "conceptually",
+        "under the hood",
+        "behind the scenes",
+        "fundamentally",
+        "key concept"
+      ]
+    },
+    "user_requests": {
+      "enabled": true,
+      "weight": 1,
+      "patterns": [
+        "can you explain",
+        "how does.*work",
+        "what is the difference",
+        "why does",
+        "teach me",
+        "walk me through"
+      ]
+    },
+    "language_specific": {
+      "enabled": true,
+      "weight": 1,
+      "patterns": [
+        "in python",
+        "in typescript",
+        "in javascript",
+        "in kotlin",
+        "in rust",
+        "in go",
+        "in java",
+        "in swift",
+        "in c\\+\\+"
+      ]
+    },
+    "custom": {
+      "enabled": true,
+      "weight": 1,
+      "patterns": []
+    }
+  }
 }
