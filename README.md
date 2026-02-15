@@ -306,6 +306,7 @@ Remember to set `DEBUG="false"` when done to avoid log file growth.
 ## Future Enhancements
 
 - **Fix `/compact` breaking learning detection** — Add `PreCompact` hook + sidecar score cache so learning content is captured before compaction wipes the transcript. See [detailed plan](plans/fix-compact-breaking-hook.md).
+- **Custom output style for export-friendly learning** — A `/output-style` preset that structures explanations with consistent headings (Concept / Example / Why it matters) so exported sessions are immediately useful as standalone notes. See [detailed plan](plans/custom-output-style.md).
 - Add pattern customization via config file
 - Support Linux notifications (notify-send)
 - Add "snooze" option to notification
